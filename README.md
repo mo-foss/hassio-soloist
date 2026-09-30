@@ -48,6 +48,10 @@ Start Soloist with its local WebSocket API enabled, for example:
 soloist --device-name "Kitchen speaker" --api-key "$SOLOIST_API_KEY" --ws 0.0.0.0:9090
 ```
 
+If you prefer to run Soloist in a container, see
+[soloist-container](https://github.com/mo-foss/soloist-container) for the
+Containerfile and container setup.
+
 Then add **Spotify Soloist** through **Settings > Devices & services** and
 enter the host and port of the Soloist WebSocket API.
 
