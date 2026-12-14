@@ -31,6 +31,7 @@ async def test_media_player_maps_soloist_state(hass: HomeAssistant) -> None:
             "is_active": True,
             "options": {"shuffle": True, "repeat": "track"},
             "item": {
+                "uri": "spotify:track:test",
                 "decorations": {
                     "identity": {"name": "Test track"},
                     "playback": {"duration_ms": 120000},
@@ -40,7 +41,30 @@ async def test_media_player_maps_soloist_state(hass: HomeAssistant) -> None:
                             {"size": "xlarge", "url": "https://example/xlarge"},
                         ]
                     },
-                }
+                    "parent": {
+                        "entity": {
+                            "decorations": {"identity": {"name": "Test album"}}
+                        }
+                    },
+                    "creators": [
+                        {
+                            "entity": {
+                                "decorations": {"identity": {"name": "Test artist"}}
+                            }
+                        },
+                        {
+                            "entity": {
+                                "decorations": {
+                                    "identity": {"name": "Other artist"}
+                                }
+                            }
+                        },
+                    ],
+                },
+            },
+            "context": {
+                "entity_type": "playlist",
+                "decorations": {"identity": {"name": "Test playlist"}},
             },
         }
     )
@@ -52,6 +76,10 @@ async def test_media_player_maps_soloist_state(hass: HomeAssistant) -> None:
     assert player.available
     assert player.state == MediaPlayerState.PLAYING
     assert player.media_title == "Test track"
+    assert player.media_artist == "Test artist, Other artist"
+    assert player.media_album_name == "Test album"
+    assert player.media_playlist == "Test playlist"
+    assert player.media_content_id == "spotify:track:test"
     assert player.media_image_url == "https://example/xlarge"
     assert player.volume_level == 0.25
     assert player.shuffle is True

@@ -81,14 +81,16 @@ class SoloistMediaPlayer(
         }.get(status, MediaPlayerState.IDLE)
 
     @property
+    def media_content_id(self) -> str | None:
+        return self._item.get("uri")
+
+    @property
     def media_title(self) -> str | None:
-        return (
-            self._item.get("decorations", {}).get("identity", {}).get("name")
-        )
+        return self._decorations.get("identity", {}).get("name")
 
     @property
     def media_artist(self) -> str | None:
-        creators = self._item.get("creators", [])
+        creators = self._decorations.get("creators", [])
         names = [
             creator.get("entity", {})
             .get("decorations", {})
@@ -101,8 +103,15 @@ class SoloistMediaPlayer(
 
     @property
     def media_album_name(self) -> str | None:
-        parent = self._item.get("parent", {}).get("entity", {})
+        parent = self._decorations.get("parent", {}).get("entity", {})
         return parent.get("decorations", {}).get("identity", {}).get("name")
+
+    @property
+    def media_playlist(self) -> str | None:
+        context = (self.coordinator.data or {}).get("context") or {}
+        if context.get("entity_type") != "playlist":
+            return None
+        return context.get("decorations", {}).get("identity", {}).get("name")
 
     @property
     def media_image_url(self) -> str | None:
@@ -172,6 +181,10 @@ class SoloistMediaPlayer(
     @property
     def _item(self) -> dict:
         return (self.coordinator.data or {}).get("item") or {}
+
+    @property
+    def _decorations(self) -> dict:
+        return self._item.get("decorations") or {}
 
     async def async_media_play(self) -> None:
         await self.coordinator.async_command("play")
